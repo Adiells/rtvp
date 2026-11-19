@@ -19,11 +19,10 @@ void iniciarDados(Solution* s, std::vector<DataSt>& dataVec, std::vector<int>& d
     int simbolo = s->sequence[h];
     int pEncotrado = 0;
     int lEncontrado = 0;
-    for(int j = 0; j < D; j++){
+    for(int j = 1; j <= D; j++){
       int simboloP = s->sequence[(h + j) % D];
       int simboloL = s->sequence[((h - j) % D + D) % D];
 
-      
       if(simboloP == simbolo && !pEncotrado){
         dataVec[h].gamaP = (h + j) % D;
         pEncotrado++;
@@ -35,11 +34,10 @@ void iniciarDados(Solution* s, std::vector<DataSt>& dataVec, std::vector<int>& d
 
       if(pEncotrado && lEncontrado) break;
     }
-
     if(dataVec[h].gamaP >= h){
-      dataVec[h].gamaP - h;
+      dataVec[h].delta = dataVec[h].gamaP - h;
     }else{
-      dataVec[h].gamaP - h + D;
+      dataVec[h].delta = dataVec[h].gamaP - h + D;
     }
   }
 }

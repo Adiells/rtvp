@@ -15,12 +15,14 @@ void vns(Solution* s, int maxIterVns, std::vector<DataSt>& dataVec, std::vector<
     int k = 1;
     while(k <= 1){
       vnd(s, dataVec, d, t);
+      k++;
     }
+    iterVns++;
   }
 }
 
 Solution* msVns(int maxIter, int maxIterVns, int time_limit, std::vector<int>& d, std::vector<double>& t, int n, int D){
-  Solution* bestS;
+  Solution* bestS = new Solution();
   bestS->cost = INFINITY;
 
   int iter = 1;
@@ -31,11 +33,11 @@ Solution* msVns(int maxIter, int maxIterVns, int time_limit, std::vector<int>& d
     iniciarDados(bestOfIter, dataVec, d, t, n);
 
     initialCost(bestOfIter, dataVec, t, d, n);
-    bestOfIter->cost = 0;
     vns(bestOfIter, maxIterVns, dataVec, d, t, n, D);
     if(bestOfIter->cost < bestS->cost){
       bestS = bestOfIter;
     }
+    iter++;
   }
   return bestS;
 }
@@ -55,7 +57,11 @@ int main(int argc, char* argv[]){
   std::vector<int> d = data.getDi();
   std::vector<double> t = data.getTi();
 
-  msVns(2, 2, 0, d, t, n, D);
+  std::cout << "d[0] = " << d[0] << std::endl;
+
+  Solution* s = msVns(2, 2, 0, d, t, n, D);
+
+  std::cout << "Custo: " << s->cost << std::endl;
 
   return 0;
 }

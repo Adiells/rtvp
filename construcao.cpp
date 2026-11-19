@@ -7,14 +7,13 @@
 #include "construcao.h"
 
 void initialCost(Solution* s, std::vector<DataSt>& dataVec, std::vector<double>& t, std::vector<int>& d, int n){
-  for(int i = 0; i < n; i++){
-    for(int k = 0; k < d[i]; k++){
-      s->cost += (dataVec[i].delta - t[i]) * (dataVec[i].delta - t[i]);
-    }
+  for(int i = 0; i < dataVec.size(); i++){
+    s->cost += sigma(dataVec[i].delta, s->sequence[i], d, t);
   }
+  std::cout << "Custo inicial: " << s->cost << std::endl;
 }
 
-Solution* lotteryScheduling(int D, std::vector<int>& d){
+Solution* lotteryScheduling(int D, std::vector<int> d){
   Solution* s = new Solution();
   std::vector<double> p(d.size());
   
@@ -23,11 +22,11 @@ Solution* lotteryScheduling(int D, std::vector<int>& d){
 
   for(int h = 1; h <= D; h++){
     for(int i = 1; i <= d.size(); i++){
-      p[i] = d[i]/(D - h + 1);
+      p[i - 1] = (double)d[i - 1]/(double)(D - h + 1);
     }
     std::discrete_distribution<int> dist(p.begin(), p.end());
     int chosen = dist(gen);
-    s->sequence.push_back(chosen);
+    s->sequence.push_back(chosen + 1);
     d[chosen] = d[chosen] - 1;
   }
   return s;

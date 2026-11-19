@@ -1,4 +1,5 @@
 #include <vector>
+#include <iostream> 
 
 #include "dataStruct.h"
 
@@ -14,9 +15,12 @@ void shiftOneUPdate(Solution* s, std::vector<DataSt>& dataVec, std::vector<int>&
   int j = (i + 1) % D;
   int dist_j_aux = dataVec[j].delta;
 
+
   if(d[s->sequence[i] - 1] >= 2){
     int simbolI = s->sequence[i];
     int simbolJ = s->sequence[j];
+
+    if(simbolI == simbolJ) return;
 
     int simbolI_prev = s->sequence[dataVec[i].gamaL];
     int simbolJ_prev = s->sequence[dataVec[j].gamaL];
@@ -29,9 +33,11 @@ void shiftOneUPdate(Solution* s, std::vector<DataSt>& dataVec, std::vector<int>&
     dataVec[dataVec[i].gamaP].gamaL = j;
 
     dataVec[dataVec[i].gamaL].delta++;
-    dataVec[j].delta--;
+    dataVec[j].delta = dataVec[i].delta - 1;
   }else{
     dataVec[j].delta = D;
+    dataVec[i].gamaP = j;
+    dataVec[i].gamaL = j;
   }
 
   if(d[s->sequence[j] - 1] >= 2){
@@ -42,8 +48,8 @@ void shiftOneUPdate(Solution* s, std::vector<DataSt>& dataVec, std::vector<int>&
     int simbolJ_prev = s->sequence[dataVec[j].gamaL];
 
 
-    s->cost += sigma(dataVec[j].delta - 1, simbolJ, d, t) + sigma(dataVec[dataVec[j].gamaL].delta + 1, simbolJ_prev, d, t) - 
-      sigma(dataVec[j].delta, simbolJ, d, t) - sigma(dataVec[dataVec[j].gamaL].delta, simbolJ_prev, d, t);
+    s->cost += sigma(dist_j_aux + 1, simbolJ, d, t) + sigma(dataVec[dataVec[j].gamaL].delta - 1, simbolJ_prev, d, t) -
+      sigma(dist_j_aux, simbolJ, d, t) - sigma(dataVec[dataVec[j].gamaL].delta, simbolJ_prev, d, t);
 
     dataVec[dataVec[j].gamaL].gamaP = i;
     dataVec[dataVec[j].gamaP].gamaL = i;
@@ -52,6 +58,8 @@ void shiftOneUPdate(Solution* s, std::vector<DataSt>& dataVec, std::vector<int>&
     dataVec[i].delta = dist_j_aux + 1;
   }else{
     dataVec[i].delta = D;
+    dataVec[j].gamaP = i;
+    dataVec[j].gamaL = i;
   }
   std::swap(s->sequence[i], s->sequence[j]);
   std::swap(dataVec[i].gamaP, dataVec[j].gamaP);
@@ -72,6 +80,8 @@ double deltaShitftOne(Solution* s, std::vector<DataSt>& dataVec, std::vector<int
   DataSt el_j = dataVec[(h + 1) % D];
   int simbolJ = s->sequence[(h + 1) % D];
 
+  if(simbolI == simbolJ) return 0;
+
   DataSt i_prev = dataVec[el_i.gamaL];
   int simbolI_prev = s->sequence[el_i.gamaL];
 
@@ -91,9 +101,8 @@ bool firstImprovementShiftOne(Solution* s, std::vector<DataSt>& dataVec, std::ve
 
     double delta = deltaShitftOne(s, dataVec, d, t, h);
 
-    if(delta < 0){
+    if(delta < -1e-9){
       shiftOneUPdate(s, dataVec, d, t, h);
-      s->cost += delta; 
       return true;
     }
   }
@@ -108,10 +117,10 @@ bool firstImprovementShiftPairLeft(Solution* s, std::vector<DataSt>& dataVec, st
 
     double delta = delta_i + delta_iP;
 
-    if(delta < 0){
-      shiftOneUPdate(s, dataVec, d, t, h);
-      shiftOneUPdate(s, dataVec, d, t, dataVec[h].gamaP);
-      s->cost += delta;
+    if(delta < -1e-9){
+      int gamaP = dataVec[h].gamaP;
+      shiftOneUPdate(s, dataVec, d, t, h, true);
+      shiftOneUPdate(s, dataVec, d, t, gamaP, true);
       return true;
     }
   }
@@ -127,10 +136,10 @@ bool firstImprovementShiftPairRight(Solution* s, std::vector<DataSt>& dataVec, s
 
     double delta = delta_i + delta_iP;
 
-    if(delta < 0){
-      shiftOneUPdate(s, dataVec, d, t, h, true);
-      shiftOneUPdate(s, dataVec, d, t, dataVec[h].gamaP, true);
-      s->cost += delta;
+    if(delta < -1e-9){
+      int gamaP = dataVec[h].gamaP;
+      shiftOneUPdate(s, dataVec, d, t, h);
+      shiftOneUPdate(s, dataVec, d, t, gamaP);
       return true;
     }
   }
@@ -146,12 +155,16 @@ void vnd(Solution* s, std::vector<DataSt>& dataVec, std::vector<int>& d, std::ve
         improved = firstImprovementShiftOne(s, dataVec, d, t);
         break;
       case 2:
-        improved = firstImprovementShiftPairLeft(s, dataVec, d, t);
+        // improved = firstImprovementShiftPairLeft(s, dataVec, d, t);
+        improved = false;
         break;
       case 3:
-        improved = firstImprovementShiftPairRight(s, dataVec, d, t);
+        // improved = firstImprovementShiftPairRight(s, dataVec, d, t);
+        improved = false; 
+        break;
     }
    if(improved){
+     std::cout << "Novo valor na funcao objetivo: " << s->cost << std::endl;
      k = 1;
    }else{
      k++;
