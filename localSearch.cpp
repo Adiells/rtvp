@@ -164,7 +164,6 @@ void vnd(Solution* s, std::vector<DataSt>& dataVec, std::vector<int>& d, std::ve
         break;
     }
    if(improved){
-     std::cout << "Novo valor na funcao objetivo: " << s->cost << std::endl;
      k = 1;
    }else{
      k++;
