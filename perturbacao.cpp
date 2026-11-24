@@ -36,7 +36,7 @@ void opt(Solution* s, std::vector<DataSt>& dataVec, std::vector<int>& d, std::ve
   std::random_device rd;
   std::mt19937 gen(rd());
 
-  int tamanhoMax = (int)s->sequence.size();
+  int tamanhoMax = 15;
   if(s->sequence.size() < 15) tamanhoMax = s->sequence.size();
 
   std::uniform_int_distribution<int> distrib(5, tamanhoMax);
@@ -56,6 +56,32 @@ void opt(Solution* s, std::vector<DataSt>& dataVec, std::vector<int>& d, std::ve
 
 }
 
+void randomShiftOne(Solution* s, std::vector<DataSt>& dataVec, std::vector<int>& d, std::vector<double>& t){
+  if(s->sequence.size() < 11) return;
+
+  std::random_device rd;
+  std::mt19937 gen(rd());
+
+  int tamanhoMax = 25;
+  if(s->sequence.size() < 25) tamanhoMax = s->sequence.size();
+
+  std::uniform_int_distribution<int> distrib(11, tamanhoMax);
+
+  int a = distrib(gen);
+
+  std::uniform_int_distribution<int> distribb(0, (int)s->sequence.size());
+
+  int k = distrib(gen);
+
+  std::uniform_int_distribution<int> distribInterval(k, k + a - 1);
+
+
+  for(int i = 0; i < a; i++){
+    int j = distribInterval(gen) % s->sequence.size();
+    shiftOneUPdate(s, dataVec, d, t, j);
+  }
+}
+
 
 void perturbacao(Solution* s, std::vector<DataSt>& dataVec, std::vector<int>& d, std::vector<double>& t, int k, int n){
   switch (k) {
@@ -65,6 +91,8 @@ void perturbacao(Solution* s, std::vector<DataSt>& dataVec, std::vector<int>& d,
     case 2:
       opt(s, dataVec, d, t);
       break;
+    case 3:
+      randomShiftOne(s, dataVec, d, t);
   }
   return;
 }

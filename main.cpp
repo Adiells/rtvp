@@ -12,11 +12,17 @@ void vns(Solution* s, int maxIterVns, std::vector<DataSt>& dataVec, std::vector<
   int iterVns = 1;
   while(iterVns <= maxIterVns){
     Solution* current = best;
-    int k = 2;
-    while(k <= 2){
+    int k = 1;
+    while(k <= 3){
       perturbacao(s, dataVec, d, t, k, n);
       vnd(s, dataVec, d, t);
-      k++;
+      if(current->cost < best->cost){
+        best = current;
+        k = 1;
+        iterVns = 1;
+      }else{
+        k++;
+      }
     }
     iterVns++;
   }
@@ -57,10 +63,13 @@ int main(int argc, char* argv[]){
   
   std::vector<int> d = data.getDi();
   std::vector<double> t = data.getTi();
+ 
+  int maxIterVns = 3 * D;
+  int maxIter = 50 * n;
+  int tempo = 500;
+  
 
-  std::cout << "d[0] = " << d[0] << std::endl;
-
-  Solution* s = msVns(2, 1, 0, d, t, n, D);
+  Solution* s = msVns(maxIter, maxIterVns, tempo, d, t, n, D);
 
   std::cout << "Custo: " << s->cost << std::endl;
 
