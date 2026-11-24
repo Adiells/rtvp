@@ -1,5 +1,6 @@
 #include <iostream>
 #include <cmath>
+#include <chrono>
 
 #include "Data.h"
 #include "construcao.h"
@@ -32,8 +33,10 @@ Solution* msVns(int maxIter, int maxIterVns, int time_limit, std::vector<int>& d
   Solution* bestS = new Solution();
   bestS->cost = INFINITY;
 
+  std::chrono::steady_clock::time_point tempo_limite_fim = std::chrono::steady_clock::now() + std::chrono::seconds(time_limit);
+
   int iter = 1;
-  while(iter < maxIter){
+  while(iter < maxIter && std::chrono::steady_clock::now() < tempo_limite_fim){
     Solution* bestOfIter = lotteryScheduling(D, d);
     
     std::vector<DataSt> dataVec(D);
