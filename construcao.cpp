@@ -10,7 +10,6 @@ void initialCost(Solution* s, std::vector<DataSt>& dataVec, std::vector<double>&
   for(int i = 0; i < dataVec.size(); i++){
     s->cost += sigma(dataVec[i].delta, s->sequence[i], d, t);
   }
-  std::cout << "Custo inicial: " << s->cost << std::endl;
 }
 
 Solution* lotteryScheduling(int D, std::vector<int> d){
