@@ -6,9 +6,7 @@
 #include "perturbacao.h"
 #include "localSearch.h"
 
-void shift(Solution* s, std::vector<DataSt>& dataVec, std::vector<int>& d, std::vector<double>& t){
-  std::random_device rd;
-  std::mt19937 gen(rd());
+void shift(Solution* s, std::vector<DataSt>& dataVec, std::vector<int>& d, std::vector<double>& t, std::mt19937& gen){
   
   std::uniform_int_distribution<int> distrib(1, s->sequence.size());
 
@@ -30,11 +28,8 @@ void shift(Solution* s, std::vector<DataSt>& dataVec, std::vector<int>& d, std::
   }
 }
 
-void opt(Solution* s, std::vector<DataSt>& dataVec, std::vector<int>& d, std::vector<double>& t){
+void opt(Solution* s, std::vector<DataSt>& dataVec, std::vector<int>& d, std::vector<double>& t, std::mt19937& gen){
   if(s->sequence.size() < 5) return; 
-
-  std::random_device rd;
-  std::mt19937 gen(rd());
 
   int tamanhoMax = 15;
   if(s->sequence.size() < 15) tamanhoMax = s->sequence.size();
@@ -56,11 +51,8 @@ void opt(Solution* s, std::vector<DataSt>& dataVec, std::vector<int>& d, std::ve
 
 }
 
-void randomShiftOne(Solution* s, std::vector<DataSt>& dataVec, std::vector<int>& d, std::vector<double>& t){
+void randomShiftOne(Solution* s, std::vector<DataSt>& dataVec, std::vector<int>& d, std::vector<double>& t, std::mt19937& gen){
   if(s->sequence.size() < 11) return;
-
-  std::random_device rd;
-  std::mt19937 gen(rd());
 
   int tamanhoMax = 25;
   if(s->sequence.size() < 25) tamanhoMax = s->sequence.size();
@@ -83,16 +75,17 @@ void randomShiftOne(Solution* s, std::vector<DataSt>& dataVec, std::vector<int>&
 }
 
 
-void perturbacao(Solution* s, std::vector<DataSt>& dataVec, std::vector<int>& d, std::vector<double>& t, int k, int n){
+void perturbacao(Solution* s, std::vector<DataSt>& dataVec, std::vector<int>& d, std::vector<double>& t, int k, int n, std::mt19937& gen){
   switch (k) {
     case 1:
-      shift(s, dataVec, d, t);
+      shift(s, dataVec, d, t, gen);
       break;
     case 2:
-      opt(s, dataVec, d, t);
+      opt(s, dataVec, d, t, gen);
       break;
     case 3:
-      randomShiftOne(s, dataVec, d, t);
+      randomShiftOne(s, dataVec, d, t, gen);
+      break;
   }
   return;
 }

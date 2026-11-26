@@ -8,15 +8,15 @@
 #include "perturbacao.h"
 #include "localSearch.h"
 
-void vns(Solution* s, int maxIterVns, std::vector<DataSt>& dataVec, std::vector<int>& d, std::vector<double>& t, int n, int D){
+void vns(Solution* s, int maxIterVns, std::vector<DataSt>& dataVec, std::vector<int>& d, std::vector<double>& t, int n, int D, std::mt19937& gen){
   Solution* best = s;
   int iterVns = 1;
   while(iterVns <= maxIterVns){
     Solution* current = best;
     int k = 1;
     while(k <= 3){
-      perturbacao(s, dataVec, d, t, k, n);
-      vnd(s, dataVec, d, t);
+      perturbacao(s, dataVec, d, t, k, n, gen);
+      vnd(s, dataVec, d, t, gen);
       if(current->cost < best->cost){
         best = current;
         k = 1;
@@ -29,7 +29,7 @@ void vns(Solution* s, int maxIterVns, std::vector<DataSt>& dataVec, std::vector<
   }
 }
 
-Solution* msVns(int maxIter, int maxIterVns, int time_limit, std::vector<int>& d, std::vector<double>& t, int n, int D){
+Solution* msVns(int maxIter, int maxIterVns, int time_limit, std::vector<int>& d, std::vector<double>& t, int n, int D, std::mt19937& gen){
   Solution* bestS = new Solution();
   bestS->cost = INFINITY;
 
@@ -37,13 +37,13 @@ Solution* msVns(int maxIter, int maxIterVns, int time_limit, std::vector<int>& d
 
   int iter = 1;
   while(iter < maxIter && std::chrono::steady_clock::now() < tempo_limite_fim){
-    Solution* bestOfIter = lotteryScheduling(D, d);
+    Solution* bestOfIter = lotteryScheduling(D, d, gen);
     
     std::vector<DataSt> dataVec(D);
     iniciarDados(bestOfIter, dataVec, d, t, n);
 
     initialCost(bestOfIter, dataVec, t, d, n);
-    vns(bestOfIter, maxIterVns, dataVec, d, t, n, D);
+    vns(bestOfIter, maxIterVns, dataVec, d, t, n, D, gen);
     if(bestOfIter->cost < bestS->cost){
       bestS = bestOfIter;
     }
@@ -54,6 +54,10 @@ Solution* msVns(int maxIter, int maxIterVns, int time_limit, std::vector<int>& d
 
 
 int main(int argc, char* argv[]){
+  
+  std::random_device rd;
+  std::mt19937 gen(rd());
+
   std::string filepath;
   if(argc < 2) return 0;
   else{
@@ -72,7 +76,7 @@ int main(int argc, char* argv[]){
   int tempo = 500;
   
 
-  Solution* s = msVns(maxIter, maxIterVns, tempo, d, t, n, D);
+  Solution* s = msVns(maxIter, maxIterVns, tempo, d, t, n, D, gen);
 
   std::cout << "Custo: " << s->cost << std::endl;
 

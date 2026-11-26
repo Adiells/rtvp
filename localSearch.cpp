@@ -1,5 +1,6 @@
 #include <vector>
 #include <iostream> 
+#include <random>
 
 #include "dataStruct.h"
 
@@ -95,9 +96,15 @@ double deltaShitftOne(Solution* s, std::vector<DataSt>& dataVec, std::vector<int
   return delta;
 }
 
-bool firstImprovementShiftOne(Solution* s, std::vector<DataSt>& dataVec, std::vector<int>& d, std::vector<double>& t){
+bool firstImprovementShiftOne(Solution* s, std::vector<DataSt>& dataVec, std::vector<int>& d, std::vector<double>& t, std::mt19937& gen){
   int D = dataVec.size();
-  for(int h = 0; h < D; h++){
+
+  std::uniform_int_distribution<int> distrib(0, D - 1);
+
+  int deslocamento = distrib(gen);
+
+  for(int i = 0; i < D; i++){
+    int h = (i + deslocamento) % D;
 
     double delta = deltaShitftOne(s, dataVec, d, t, h);
 
@@ -109,9 +116,15 @@ bool firstImprovementShiftOne(Solution* s, std::vector<DataSt>& dataVec, std::ve
   return false;
 }
 
-bool firstImprovementShiftPairLeft(Solution* s, std::vector<DataSt>& dataVec, std::vector<int>& d, std::vector<double>& t){
+bool firstImprovementShiftPairLeft(Solution* s, std::vector<DataSt>& dataVec, std::vector<int>& d, std::vector<double>& t, std::mt19937& gen){
   int D = dataVec.size();
-  for(int h = 0; h < D; h++){
+
+  std::uniform_int_distribution<int> distrib(0, D - 1);
+
+  int deslocamento = distrib(gen);
+
+  for(int i = 0; i < D; i++){
+    int h = (i + deslocamento) % D;
     double delta_i = deltaShitftOne(s, dataVec, d, t, h, true);
     double delta_iP = deltaShitftOne(s, dataVec, d, t, dataVec[h].gamaP, true);
 
@@ -128,9 +141,16 @@ bool firstImprovementShiftPairLeft(Solution* s, std::vector<DataSt>& dataVec, st
 }
 
 
-bool firstImprovementShiftPairRight(Solution* s, std::vector<DataSt>& dataVec, std::vector<int>& d, std::vector<double>& t){
+bool firstImprovementShiftPairRight(Solution* s, std::vector<DataSt>& dataVec, std::vector<int>& d, std::vector<double>& t, std::mt19937& gen){
   int D = dataVec.size();
-  for(int h = 0; h < D; h++){
+
+  std::uniform_int_distribution<int> distrib(0, D - 1);
+
+  int deslocamento = distrib(gen);
+
+  for(int i = 0; i < D; i++){
+    int h = (i + deslocamento) % D;
+
     double delta_i = deltaShitftOne(s, dataVec, d, t, h);
     double delta_iP = deltaShitftOne(s, dataVec, d, t, dataVec[h].gamaP);
 
@@ -146,21 +166,19 @@ bool firstImprovementShiftPairRight(Solution* s, std::vector<DataSt>& dataVec, s
   return false;
 }
 
-void vnd(Solution* s, std::vector<DataSt>& dataVec, std::vector<int>& d, std::vector<double>& t){
+void vnd(Solution* s, std::vector<DataSt>& dataVec, std::vector<int>& d, std::vector<double>& t, std::mt19937& gen){
   int k = 1;
   while(k < 4){
     bool improved;
     switch (k) {
       case 1:
-        improved = firstImprovementShiftOne(s, dataVec, d, t);
+        improved = firstImprovementShiftOne(s, dataVec, d, t, gen);
         break;
       case 2:
-        // improved = firstImprovementShiftPairLeft(s, dataVec, d, t);
-        improved = false;
+        improved = firstImprovementShiftPairLeft(s, dataVec, d, t, gen);
         break;
       case 3:
-        // improved = firstImprovementShiftPairRight(s, dataVec, d, t);
-        improved = false; 
+        improved = firstImprovementShiftPairRight(s, dataVec, d, t, gen);
         break;
     }
    if(improved){

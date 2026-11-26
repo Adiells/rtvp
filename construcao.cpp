@@ -12,12 +12,9 @@ void initialCost(Solution* s, std::vector<DataSt>& dataVec, std::vector<double>&
   }
 }
 
-Solution* lotteryScheduling(int D, std::vector<int> d){
+Solution* lotteryScheduling(int D, std::vector<int> d, std::mt19937& gen){
   Solution* s = new Solution();
   std::vector<double> p(d.size());
-  
-  std::random_device rd;
-  std::mt19937 gen(rd());
 
   for(int h = 1; h <= D; h++){
     for(int i = 1; i <= d.size(); i++){
