@@ -6,7 +6,7 @@
 #include "perturbacao.h"
 #include "localSearch.h"
 
-void shift(Solution* s, std::vector<DataSt>& dataVec, std::vector<int>& d, std::vector<double>& t, std::mt19937& gen){
+void shift(Solution* s, std::vector<DataSt>& dataVec, std::vector<int>& d, std::vector<double>& t, std::mt19937& gen, std::vector<std::vector<double>>& matrizSigma){
   
   std::uniform_int_distribution<int> distrib(1, s->sequence.size());
 
@@ -21,14 +21,14 @@ void shift(Solution* s, std::vector<DataSt>& dataVec, std::vector<int>& d, std::
 
   for(int h = 0; h < restricao; h++){
     if(j > 0){
-      shiftOneUPdate(s, dataVec, d, t, (i + h) % s->sequence.size());
+      shiftOneUPdate(s, dataVec, d, t, (i + h) % s->sequence.size(), matrizSigma);
     }else{
-      shiftOneUPdate(s, dataVec, d, t, ((i - h) % s->sequence.size() + s->sequence.size()) % s->sequence.size(), true);
+      shiftOneUPdate(s, dataVec, d, t, ((i - h) % s->sequence.size() + s->sequence.size()) % s->sequence.size(), matrizSigma, true);
     }
   }
 }
 
-void opt(Solution* s, std::vector<DataSt>& dataVec, std::vector<int>& d, std::vector<double>& t, std::mt19937& gen){
+void opt(Solution* s, std::vector<DataSt>& dataVec, std::vector<int>& d, std::vector<double>& t, std::mt19937& gen, std::vector<std::vector<double>>& matrizSigma){
   if(s->sequence.size() < 5) return; 
 
   int tamanhoMax = 15;
@@ -45,13 +45,13 @@ void opt(Solution* s, std::vector<DataSt>& dataVec, std::vector<int>& d, std::ve
   for(int i = 0; i < a; i++){
     for(int j = 0; j < a - i; j++){
       int indice_p = (j + k) % s->sequence.size();
-      shiftOneUPdate(s, dataVec, d, t, indice_p);
+      shiftOneUPdate(s, dataVec, d, t, indice_p, matrizSigma);
     }
   }
 
 }
 
-void randomShiftOne(Solution* s, std::vector<DataSt>& dataVec, std::vector<int>& d, std::vector<double>& t, std::mt19937& gen){
+void randomShiftOne(Solution* s, std::vector<DataSt>& dataVec, std::vector<int>& d, std::vector<double>& t, std::mt19937& gen, std::vector<std::vector<double>>& matrizSigma){
   if(s->sequence.size() < 11) return;
 
   int tamanhoMax = 25;
@@ -70,21 +70,21 @@ void randomShiftOne(Solution* s, std::vector<DataSt>& dataVec, std::vector<int>&
 
   for(int i = 0; i < a; i++){
     int j = distribInterval(gen) % s->sequence.size();
-    shiftOneUPdate(s, dataVec, d, t, j);
+    shiftOneUPdate(s, dataVec, d, t, j, matrizSigma);
   }
 }
 
 
-void perturbacao(Solution* s, std::vector<DataSt>& dataVec, std::vector<int>& d, std::vector<double>& t, int k, int n, std::mt19937& gen){
+void perturbacao(Solution* s, std::vector<DataSt>& dataVec, std::vector<int>& d, std::vector<double>& t, int k, int n, std::mt19937& gen, std::vector<std::vector<double>>& matrizSigma){
   switch (k) {
     case 1:
-      shift(s, dataVec, d, t, gen);
+      shift(s, dataVec, d, t, gen, matrizSigma);
       break;
     case 2:
-      opt(s, dataVec, d, t, gen);
+      opt(s, dataVec, d, t, gen, matrizSigma);
       break;
     case 3:
-      randomShiftOne(s, dataVec, d, t, gen);
+      randomShiftOne(s, dataVec, d, t, gen, matrizSigma);
       break;
   }
   return;

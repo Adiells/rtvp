@@ -13,6 +13,21 @@ double sigma(int delta, int simbol, std::vector<int>& d, std::vector<double>& t)
   return diff * diff;
 }
 
+std::vector<std::vector<double>> iniciarMatrizSigma(std::vector<int>& d, std::vector<double>& t, int n, int D){
+  std::vector<std::vector<double>> matrizSigma(n, std::vector<double>(D, 0.0));
+
+  for(int i = 0; i < n; i++){
+    for(int j = 0; j < D; j++){
+      if(d[i] >= 2){
+        double diff = j - t[i];
+        matrizSigma[i][j] = diff*diff;
+      }
+    }
+  }
+
+  return matrizSigma;
+}
+
 void iniciarDados(Solution* s, std::vector<DataSt>& dataVec, std::vector<int>& d, std::vector<double>& t, int n){
   int D = s->sequence.size();
   for(int h = 0; h < D; h++){

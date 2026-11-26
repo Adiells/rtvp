@@ -8,15 +8,15 @@
 #include "perturbacao.h"
 #include "localSearch.h"
 
-void vns(Solution* s, int maxIterVns, std::vector<DataSt>& dataVec, std::vector<int>& d, std::vector<double>& t, int n, int D, std::mt19937& gen){
+void vns(Solution* s, int maxIterVns, std::vector<DataSt>& dataVec, std::vector<int>& d, std::vector<double>& t, int n, int D, std::mt19937& gen, std::vector<std::vector<double>>& matrizSigma){
   Solution* best = s;
   int iterVns = 1;
   while(iterVns <= maxIterVns){
     Solution* current = best;
     int k = 1;
     while(k <= 3){
-      perturbacao(s, dataVec, d, t, k, n, gen);
-      vnd(s, dataVec, d, t, gen);
+      perturbacao(s, dataVec, d, t, k, n, gen, matrizSigma);
+      vnd(s, dataVec, d, t, gen, matrizSigma);
       if(current->cost < best->cost){
         best = current;
         k = 1;
@@ -34,6 +34,8 @@ Solution* msVns(int maxIter, int maxIterVns, int time_limit, std::vector<int>& d
   bestS->cost = INFINITY;
 
   std::chrono::steady_clock::time_point tempo_limite_fim = std::chrono::steady_clock::now() + std::chrono::seconds(time_limit);
+  std::vector<std::vector<double>> matrizSigma = iniciarMatrizSigma(d, t, n, D);
+
 
   int iter = 1;
   while(iter < maxIter && std::chrono::steady_clock::now() < tempo_limite_fim){
@@ -42,8 +44,8 @@ Solution* msVns(int maxIter, int maxIterVns, int time_limit, std::vector<int>& d
     std::vector<DataSt> dataVec(D);
     iniciarDados(bestOfIter, dataVec, d, t, n);
 
-    initialCost(bestOfIter, dataVec, t, d, n);
-    vns(bestOfIter, maxIterVns, dataVec, d, t, n, D, gen);
+    initialCost(bestOfIter, dataVec, t, d, n, matrizSigma);
+    vns(bestOfIter, maxIterVns, dataVec, d, t, n, D, gen, matrizSigma);
     if(bestOfIter->cost < bestS->cost){
       bestS = bestOfIter;
     }

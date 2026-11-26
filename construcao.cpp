@@ -6,9 +6,10 @@
 #include "dataStruct.h"
 #include "construcao.h"
 
-void initialCost(Solution* s, std::vector<DataSt>& dataVec, std::vector<double>& t, std::vector<int>& d, int n){
+void initialCost(Solution* s, std::vector<DataSt>& dataVec, std::vector<double>& t, std::vector<int>& d, int n, std::vector<std::vector<double>>& matrizSigma){
   for(int i = 0; i < dataVec.size(); i++){
-    s->cost += sigma(dataVec[i].delta, s->sequence[i], d, t);
+    // s->cost += sigma(dataVec[i].delta, s->sequence[i], d, t);
+    s->cost += matrizSigma[s->sequence[i] - 1][dataVec[i].delta];
   }
 }
 
