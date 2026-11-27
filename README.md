@@ -10,10 +10,17 @@ Search*): várias soluções iniciais são geradas por um método construtivo
 randomizado e, para cada uma, aplica-se um VNS com busca local VND e três
 operadores de perturbação.
 
+## Créditos
+
+Este repositório é a implementação de uma metaheurística para resolver o
+**RTVP** utilizando a estrutura de dados proposta por
+**Pereira, J. H. de A.**
+
 ---
 
 ## Sumário
 
+- [Créditos](#créditos)
 - [O problema](#o-problema)
 - [Algoritmo](#algoritmo)
 - [Estrutura do projeto](#estrutura-do-projeto)
