@@ -81,6 +81,14 @@ double deltaShitftOne(Solution* s, std::vector<DataSt>& dataVec, std::vector<int
     h = ((h - 1) % D + D) % D;
   }
 
+  shiftOneUPdate(s, dataVec, d, t, h, matrizSigma);
+
+  double newCost = s->cost;
+
+  shiftOneUPdate(s, dataVec, d, t, h, matrizSigma);
+
+  return newCost - s->cost;
+
   DataSt el_i = dataVec[h];
   int simbolI = s->sequence[h] - 1;
 
@@ -135,17 +143,24 @@ bool firstImprovementShiftPairLeft(Solution* s, std::vector<DataSt>& dataVec, st
 
   for(int i = 0; i < D; i++){
     int h = (i + deslocamento) % D;
-    double delta_i = deltaShitftOne(s, dataVec, d, t, h, matrizSigma, true);
-    double delta_iP = deltaShitftOne(s, dataVec, d, t, dataVec[h].gamaP, matrizSigma, true);
 
-    double delta = delta_i + delta_iP;
+    int gamaP = dataVec[h].gamaP;
 
-    if(delta < -1e-9){
-      int gamaP = dataVec[h].gamaP;
-      shiftOneUPdate(s, dataVec, d, t, h, matrizSigma, true);
-      shiftOneUPdate(s, dataVec, d, t, gamaP, matrizSigma, true);
+    double custo_antigo = s->cost;
+
+    shiftOneUPdate(s, dataVec, d, t, h, matrizSigma, true);
+    shiftOneUPdate(s, dataVec, d, t, gamaP, matrizSigma, true);
+
+    // double delta_i = deltaShitftOne(s, dataVec, d, t, h, matrizSigma, true);
+    // double delta_iP = deltaShitftOne(s, dataVec, d, t, gamaP, matrizSigma, true);
+
+    // double delta = delta_i + delta_iP;
+
+    if(s->cost < custo_antigo - 1e-9){
       return true;
     }
+    shiftOneUPdate(s, dataVec, d, t, gamaP, matrizSigma, true);
+    shiftOneUPdate(s, dataVec, d, t, h, matrizSigma, true);
   }
   return false;
 }
@@ -161,17 +176,23 @@ bool firstImprovementShiftPairRight(Solution* s, std::vector<DataSt>& dataVec, s
   for(int i = 0; i < D; i++){
     int h = (i + deslocamento) % D;
 
-    double delta_i = deltaShitftOne(s, dataVec, d, t, h, matrizSigma);
-    double delta_iP = deltaShitftOne(s, dataVec, d, t, dataVec[h].gamaP, matrizSigma);
+    int gamaP = dataVec[h].gamaP;
 
-    double delta = delta_i + delta_iP;
+    double custo_antigo = s->cost;
 
-    if(delta < -1e-9){
-      int gamaP = dataVec[h].gamaP;
-      shiftOneUPdate(s, dataVec, d, t, h, matrizSigma);
-      shiftOneUPdate(s, dataVec, d, t, gamaP, matrizSigma);
+    shiftOneUPdate(s, dataVec, d, t, h, matrizSigma);
+    shiftOneUPdate(s, dataVec, d, t, gamaP, matrizSigma);
+
+    // double delta_i = deltaShitftOne(s, dataVec, d, t, h, matrizSigma);
+    // double delta_iP = deltaShitftOne(s, dataVec, d, t, gamaP, matrizSigma);
+
+    // double delta = delta_i + delta_iP;
+
+    if(s->cost < custo_antigo - 1e-9){
       return true;
     }
+    shiftOneUPdate(s, dataVec, d, t, gamaP, matrizSigma);
+    shiftOneUPdate(s, dataVec, d, t, h, matrizSigma);   
   }
   return false;
 }
