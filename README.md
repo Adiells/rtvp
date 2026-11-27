@@ -1,26 +1,20 @@
 # Fair Sequences VNS
 
-Solver heurístico para o **problema de sequências justas** (*fair sequences*), no
-contexto do MRTP/RTVP. O objetivo é distribuir as ocorrências de cada símbolo ao
-longo de uma sequência cíclica da forma mais uniforme possível, minimizando a soma
-dos desvios quadráticos em relação ao espaçamento ideal.
+Implementação de uma metaheurística para resolver o **RTVP**, utilizando a
+estrutura de dados proposta por **Pereira, J. H. de A.** O problema consiste em
+gerar uma **sequência justa** (*fair sequence*): distribuir as ocorrências de cada
+símbolo ao longo de uma sequência cíclica da forma mais uniforme possível,
+minimizando a soma dos desvios quadráticos em relação ao espaçamento ideal.
 
 A metaheurística implementada é um **MS-VNS** (*Multi-Start Variable Neighborhood
 Search*): várias soluções iniciais são geradas por um método construtivo
 randomizado e, para cada uma, aplica-se um VNS com busca local VND e três
 operadores de perturbação.
 
-## Créditos
-
-Este repositório é a implementação de uma metaheurística para resolver o
-**RTVP** utilizando a estrutura de dados proposta por
-**Pereira, J. H. de A.**
-
 ---
 
 ## Sumário
 
-- [Créditos](#créditos)
 - [O problema](#o-problema)
 - [Algoritmo](#algoritmo)
 - [Estrutura do projeto](#estrutura-do-projeto)
