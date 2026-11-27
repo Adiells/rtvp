@@ -9,16 +9,24 @@
 #include "localSearch.h"
 
 void vns(Solution* s, int maxIterVns, std::vector<DataSt>& dataVec, std::vector<int>& d, std::vector<double>& t, int n, int D, std::mt19937& gen, std::vector<std::vector<double>>& matrizSigma){
-  Solution* best = s;
+  Solution best = *s;
+  std::vector<DataSt> bestDv = dataVec;
+
   int iterVns = 1;
+
   while(iterVns <= maxIterVns){
-    Solution* current = best;
+
     int k = 1;
+    Solution current = best;
+    dataVec = bestDv;
+
     while(k <= 3){
-      perturbacao(s, dataVec, d, t, k, n, gen, matrizSigma);
-      vnd(s, dataVec, d, t, gen, matrizSigma);
-      if(current->cost < best->cost){
+
+      perturbacao(&current, dataVec, d, t, k, n, gen, matrizSigma);
+      vnd(&current, dataVec, d, t, gen, matrizSigma);
+      if(current.cost < best.cost - 1e-9){
         best = current;
+        bestDv = dataVec;
         k = 1;
         iterVns = 1;
       }else{
@@ -27,6 +35,7 @@ void vns(Solution* s, int maxIterVns, std::vector<DataSt>& dataVec, std::vector<
     }
     iterVns++;
   }
+  *s = best;
 }
 
 Solution* msVns(int maxIter, int maxIterVns, int time_limit, std::vector<int>& d, std::vector<double>& t, int n, int D, std::mt19937& gen){
@@ -54,6 +63,7 @@ Solution* msVns(int maxIter, int maxIterVns, int time_limit, std::vector<int>& d
   return bestS;
 }
 
+// 113.98, valor a bater em cat4/dat-0616.txt
 
 int main(int argc, char* argv[]){
   
@@ -73,9 +83,11 @@ int main(int argc, char* argv[]){
   std::vector<int> d = data.getDi();
   std::vector<double> t = data.getTi();
  
+  // int maxIterVns = 2;
+  // int maxIter = 2;
   int maxIterVns = 3 * D;
   int maxIter = 50 * n;
-  int tempo = 500;
+  int tempo = 10;
   
 
   Solution* s = msVns(maxIter, maxIterVns, tempo, d, t, n, D, gen);
