@@ -14,10 +14,10 @@ double sigma(int delta, int simbol, std::vector<int>& d, std::vector<double>& t)
 }
 
 std::vector<std::vector<double>> iniciarMatrizSigma(std::vector<int>& d, std::vector<double>& t, int n, int D){
-  std::vector<std::vector<double>> matrizSigma(n, std::vector<double>(D, 0.0));
+  std::vector<std::vector<double>> matrizSigma(n, std::vector<double>(D+1, 0.0));
 
   for(int i = 0; i < n; i++){
-    for(int j = 0; j < D; j++){
+    for(int j = 0; j <= D; j++){
       if(d[i] >= 2){
         double diff = j - t[i];
         matrizSigma[i][j] = diff*diff;

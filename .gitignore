@@ -1,1 +1,15 @@
+# Instâncias (dados pesados, não versionados)
 instances_rtvp/
+
+# Artefatos de compilação
+bin/
+build/
+*.o
+*.obj
+*.exe
+
+# Editor / sistema
+.vscode/
+.idea/
+*.swp
+.DS_Store
