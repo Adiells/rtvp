@@ -56,7 +56,10 @@ Solution* msVns(int maxIter, int maxIterVns, int time_limit, std::vector<int>& d
     initialCost(bestOfIter, dataVec, t, d, n, matrizSigma);
     vns(bestOfIter, maxIterVns, dataVec, d, t, n, D, gen, matrizSigma);
     if(bestOfIter->cost < bestS->cost){
+      delete bestS;
       bestS = bestOfIter;
+    }else{
+      delete bestOfIter;
     }
     iter++;
   }
@@ -93,6 +96,7 @@ int main(int argc, char* argv[]){
   Solution* s = msVns(maxIter, maxIterVns, tempo, d, t, n, D, gen);
 
   std::cout << "Custo: " << s->cost << std::endl;
+  delete s;
 
   return 0;
 }
