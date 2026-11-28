@@ -20,6 +20,15 @@ namespace {
 
 using CategoryTimeLimits = std::array<std::vector<int>, 4>;
 
+int parsePositiveInt(const std::string& value, const std::string& flag) {
+  std::size_t pos = 0;
+  const int parsed = std::stoi(value, &pos);
+  if (pos != value.size() || parsed <= 0) {
+    throw std::invalid_argument(flag + " deve ser um inteiro maior que zero");
+  }
+  return parsed;
+}
+
 int repetitionsFor(int timeLimit) {
   return timeLimit == 1000 ? 5 : 10;
 }
@@ -84,6 +93,7 @@ int main(int argc, char* argv[]) {
   int maxInstances = 0;
   CategoryTimeLimits timeLimits;
   for (auto& limits : timeLimits) limits = {10, 50, 1000};
+  std::array<bool, 4> hasCustomTimeLimits{};
 
   try {
     for (int i = 1; i < argc; ++i) {
@@ -92,23 +102,24 @@ int main(int argc, char* argv[]) {
         std::cout << "Uso: " << argv[0]
                   << " [DIR] [--instances N] [--catN-time SEGUNDOS]\n"
                   << "  --instances N   executa as N primeiras instancias de cada categoria\n"
-                  << "  --cat1-time S   limite da categoria cat1 (repita para cat2..cat4)\n"
+                  << "  --cat1-time S   limite da categoria cat1 (repita para cat2..cat4 ou varios limites)\n"
                   << "Sem --catN-time, cada categoria usa 10, 50 e 1000 segundos.\n"
                   << "Repeticoes: 10 para 10/50s e 5 para 1000s; limites diferentes usam 10.\n";
         return 0;
       } else if (arg == "--instances") {
         if (++i >= argc) throw std::invalid_argument("falta N para --instances");
-        maxInstances = std::stoi(argv[i]);
-        if (maxInstances <= 0) {
-          throw std::invalid_argument("--instances deve ser maior que zero");
-        }
+        maxInstances = parsePositiveInt(argv[i], "--instances");
       } else if (arg.rfind("--cat", 0) == 0 && arg.size() == 11 &&
                  arg.compare(6, 5, "-time") == 0 && arg[5] >= '1' &&
                  arg[5] <= '4') {
         if (++i >= argc) throw std::invalid_argument("falta o limite em segundos");
-        const int limit = std::stoi(argv[i]);
-        if (limit <= 0) throw std::invalid_argument("limite deve ser maior que zero");
-        timeLimits[static_cast<std::size_t>(arg[5] - '1')] = {limit};
+        const int limit = parsePositiveInt(argv[i], arg);
+        const auto idx = static_cast<std::size_t>(arg[5] - '1');
+        if (!hasCustomTimeLimits[idx]) {
+          timeLimits[idx].clear();
+          hasCustomTimeLimits[idx] = true;
+        }
+        timeLimits[idx].push_back(limit);
       } else if (!arg.empty() && arg[0] != '-') {
         if (root != "instances_rtvp") {
           throw std::invalid_argument("informe apenas um diretorio de instancias");
