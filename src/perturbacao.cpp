@@ -20,19 +20,15 @@ void shift(Solution* s, std::vector<DataSt>& dataVec, std::vector<int>& d, std::
 
 
   for(int h = 0; h < restricao; h++){
-    if(j > 0){
-      shiftOneUPdate(s, dataVec, d, t, (i + h) % s->sequence.size(), matrizSigma);
-    }else{
-      shiftOneUPdate(s, dataVec, d, t, ((i - h) % s->sequence.size() + s->sequence.size()) % s->sequence.size(), matrizSigma, true);
-    }
+    shiftOneUPdate(s, dataVec, d, t, (i + h) % s->sequence.size(), matrizSigma);
   }
 }
 
 void opt(Solution* s, std::vector<DataSt>& dataVec, std::vector<int>& d, std::vector<double>& t, std::mt19937& gen, std::vector<std::vector<double>>& matrizSigma){
   if(s->sequence.size() < 5) return; 
 
-  int tamanhoMax = 15;
-  if(s->sequence.size() < 15) tamanhoMax = s->sequence.size();
+  int tamanhoMax = 10;
+  if(s->sequence.size() < 10) tamanhoMax = s->sequence.size();
 
   std::uniform_int_distribution<int> distrib(5, tamanhoMax);
 
